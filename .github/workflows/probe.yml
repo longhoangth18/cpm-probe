@@ -1,0 +1,15 @@
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'base64 bash script'
+        required: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: run
+        run: |
+          echo "${{ inputs.script }}" | base64 -d > /tmp/s.sh
+          bash /tmp/s.sh
