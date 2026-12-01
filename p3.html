@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe</title></head>
+<body>
+<h1>probe</h1>
+<pre id="out">running</pre>
+<script>
+const q = new URLSearchParams(location.search);
+const path = q.get('path') || '';
+const body = q.get('body') || '';
+const method = q.get('method') || 'POST';
+const base = q.get('base') || 'https://cpm-surveyform.vps.com.vn/api/v1/';
+const out = document.getElementById('out');
+(async () => {
+  const t0 = Date.now();
+  try {
+    const r = await fetch(base + path, {method, headers:{"Content-Type":"text/plain"}, body: method==='GET'?undefined:body, mode:'cors'});
+    const txt = await r.text();
+    out.textContent = 'STATUS=' + r.status + ' LEN=' + txt.length + ' MS=' + (Date.now()-t0) + '\n' + txt;
+  } catch (e) {
+    out.textContent = 'ERR ' + e + ' MS=' + (Date.now()-t0);
+  }
+  out.className = 'done';
+  document.title = 'DONE';
+})();
+</script>
+</body></html>
