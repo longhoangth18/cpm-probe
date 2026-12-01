@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe15</title></head>
+<body><h1>probe15</h1><pre id="out">running</pre>
+<script>
+const out=document.getElementById('out'); const R=[];
+const API='https://cpm-surveyform.vps.com.vn/api/v1/';
+const G='f934432f-1405-488a-8ed0-28b18dad5969';
+function rec(s){R.push(s); out.textContent=R.join('\n');}
+function to(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;}
+const q=new URLSearchParams(location.search);
+const pre=q.get('pre')||'S59'; const a=Number(q.get('a')||500); const b=Number(q.get('b')||600); const pad=Number(q.get('pad')||5);
+(async()=>{
+  for(let i=a;i<=b;i++){
+    const id=pre+String(i).padStart(pad,'0');
+    try{
+      const r=await fetch(API+'get_playturn_stock',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({game_id:G,account_id:id,access_token:''}),signal:to(8000)});
+      const t=await r.text();
+      const m=t.match(/"play_turn_count":(\d+)/); const tot=([...t.matchAll(/"play_turn_count":(\d+)/g)].reduce((s,x)=>s+Number(x[1]),0));
+      if(tot>0 || !t.includes('"play_count":[]')) rec(id+' => '+t);
+    }catch(e){ rec(id+' ERR '+e.name); }
+  }
+  rec('--- done '+pre+a+'-'+b+' ---'); out.className='done'; document.title='DONE';
+})();
+</script></body></html>
