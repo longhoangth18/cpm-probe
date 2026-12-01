@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe14</title></head>
+<body><h1>probe14</h1><pre id="out">running</pre>
+<script>
+const out=document.getElementById('out'); const R=[];
+const API='https://cpm-surveyform.vps.com.vn/api/v1/';
+function rec(s){R.push(s); out.textContent=R.join('\n');}
+function to(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;}
+const ids = (new URLSearchParams(location.search)).get('ids') || '1-100';
+const [a,b] = ids.split('-').map(Number);
+(async()=>{
+  for(let id=a; id<=b; id++){
+    try{
+      const r=await fetch(API+'get_reward_result_stock',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({game_id:'webview_minigame_stock',account_id:String(id),access_token:'',game_code:'StockSanCup'}),signal:to(8000)});
+      const t=await r.text();
+      if(!t.includes('"play_count":0') || !t.includes('"rewards":[]')) rec(id+' => '+t);
+    }catch(e){ rec(id+' ERR '+e.name); }
+  }
+  rec('--- done '+a+'-'+b+' ---');
+  out.className='done'; document.title='DONE';
+})();
+</script></body></html>
