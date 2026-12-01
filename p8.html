@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe8</title></head>
+<body><h1>probe8</h1><pre id="out">running</pre>
+<script>
+const out=document.getElementById('out');
+const API='https://cpm-surveyform.vps.com.vn/api/v1/';
+const B='{"game_id":"webview_minigame_stock","account_id":"1"}';
+function to(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;}
+async function hit(p){
+  try{
+    const r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'text/plain'},body:B,signal:to(7000)});
+    const t=await r.text();
+    if(r.status===404 && t.includes('not found')) return null;
+    return p+' -> '+r.status+' '+t.slice(0,110).replace(/\s+/g,' ');
+  }catch(e){return null;}
+}
+(async()=>{
+  const res=await Promise.all(ROUTES.map(hit));
+  const ok=res.filter(Boolean);
+  out.textContent=ok.length?ok.join('\n'):'NONE';
+  out.className='done'; document.title='DONE';
+})();
+</script></body></html>
