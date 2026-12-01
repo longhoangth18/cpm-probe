@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe7</title></head>
+<body><h1>probe7</h1><pre id="out">running</pre>
+<script>
+const out=document.getElementById('out'); const R=[];
+const F='https://cpm-surveyform.vps.com.vn/form/';
+function rec(n,v){R.push(n+' = '+v); out.textContent=R.join('\n');}
+function to(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;}
+async function post(path,body,ct){
+  const r=await fetch(F+path,{method:'POST',headers:{'Content-Type':ct||'application/json'},body:typeof body==='string'?body:JSON.stringify(body),signal:to(9000)});
+  const t=await r.text(); return r.status+' '+t.slice(0,160);
+}
+(async()=>{
+  const creds=[['admin@example.com','CHANGEME'],['admin@form.io','CHANGEME'],['admin@example.com','admin'],['admin','admin']];
+  for(const [e,p] of creds){
+    try{rec('login['+e+']', await post('user/login',{data:{email:e,password:p}}));}catch(x){rec('login['+e+']','ERR '+x.name);}
+  }
+  try{rec('register', await post('user/register',{data:{email:'longchun_deptrai@probe.test',password:'Probe12345!'}}));}catch(x){rec('register','ERR '+x.name);}
+  try{rec('current', await (await fetch(F+'current',{signal:to(9000)})).text().then(t=>t.slice(0,160)));}catch(x){rec('current','ERR '+x.name);}
+  out.className='done'; document.title='DONE';
+})();
+</script></body></html>
