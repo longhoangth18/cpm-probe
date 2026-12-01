@@ -17,9 +17,9 @@ const out = document.getElementById('out');
       mode: 'cors'
     });
     const txt = await r.text();
-    out.textContent = 'STATUS=' + r.status + ' LEN=' + txt.length + ' MS=' + (Date.now()-t0) + '\n' + txt;
+    out.className="done"; out.textContent = "STATUS="' + r.status + ' LEN=' + txt.length + ' MS=' + (Date.now()-t0) + '\n' + txt;
   } catch (e) {
-    out.textContent = 'ERR ' + e + ' MS=' + (Date.now()-t0);
+    out.className="done"; out.textContent = "ERR "' + e + ' MS=' + (Date.now()-t0);
   }
 })();
 </script>
