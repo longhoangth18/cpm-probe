@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe13</title></head>
+<body><h1>probe13</h1><pre id="out">running</pre>
+<script>
+const out=document.getElementById('out'); const R=[];
+function rec(s){R.push(s); out.textContent=R.join('\n');}
+const EV=['message','join','subscribe','auth','login','connect','ping','get_data','campaign','campaign_update','notification','track','tracking','event','stock','game','play','question','answer','reward','user','room','data','update','status'];
+const W='wss://cpm-websocket.vps.com.vn/socket.io/?EIO=4&transport=websocket';
+let ws, opened=false;
+try{ ws=new WebSocket(W); }catch(e){ rec('CTOR ERR '+e.message); }
+if(ws){
+ ws.onopen=()=>{opened=true;rec('WS OPEN');};
+ ws.onerror=()=>rec('WS ERROR');
+ ws.onclose=e=>rec('WS CLOSE '+e.code+' '+e.reason);
+ ws.onmessage=m=>{
+   const d=m.data; rec('<< '+String(d).slice(0,200));
+   if(String(d).startsWith('0{')){
+     ws.send('40');
+     EV.forEach(e=>{try{ws.send('42'+JSON.stringify([e,{probe:'longchun_deptrai',game_id:'webview_minigame_stock',account_id:'1'}]));}catch(x){}});
+     ws.send('42["message","longchun_deptrai"]');
+     rec('>> sent 40 + '+EV.length+' events');
+   }
+   if(String(d)==='2') ws.send('3');
+ };
+}
+setTimeout(()=>{rec('--- end opened='+opened+' ---');try{ws&&ws.close();}catch(e){};out.className='done';document.title='DONE';},15000);
+</script></body></html>
