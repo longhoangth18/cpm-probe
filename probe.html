@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>probe</title>
+<pre id="out">running…</pre>
+<script>
+const q = new URLSearchParams(location.search);
+const path = q.get('path') || '';
+const body = q.get('body') || '';
+const method = q.get('method') || 'POST';
+const base = q.get('base') || 'https://cpm-surveyform.vps.com.vn/api/v1/';
+const out = document.getElementById('out');
+(async () => {
+  const t0 = Date.now();
+  try {
+    const r = await fetch(base + path, {
+      method,
+      headers: {'Content-Type':'application/json'},
+      body: method === 'GET' ? undefined : body,
+      mode: 'cors'
+    });
+    const txt = await r.text();
+    out.textContent = 'STATUS=' + r.status + ' LEN=' + txt.length + ' MS=' + (Date.now()-t0) + '\n' + txt;
+  } catch (e) {
+    out.textContent = 'ERR ' + e + ' MS=' + (Date.now()-t0);
+  }
+})();
+</script>
