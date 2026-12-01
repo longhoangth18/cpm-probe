@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe10</title></head>
+<body><h1>probe10</h1><pre id="out">running</pre>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+const out=document.getElementById('out'); const R=[];
+function rec(s){R.push(s); out.textContent=R.join('\n');}
+const NS=['/admin','/cpm','/campaign','/ws','/socket','/v1','/api','/game','/stock','/notification'];
+let done=0;
+NS.forEach(ns=>{
+  const s=io('https://cpm-websocket.vps.com.vn'+ns,{transports:['polling'],timeout:7000,reconnection:false,forceNew:true});
+  let got=false;
+  s.onAny((n,...a)=>{got=true;rec(ns+' RECV '+n+' '+JSON.stringify(a).slice(0,150));});
+  s.on('connect',()=>{rec(ns+' CONNECTED id='+s.id); s.emit('message','longchun_deptrai'); s.emit('join',{room:'probe'});});
+  s.on('connect_error',e=>{rec(ns+' ERR '+e.message);});
+  setTimeout(()=>{if(!got&&!s.connected)rec(ns+' no-event');s.close();if(++done===NS.length){out.className='done';document.title='DONE';}},9000);
+});
+</script></body></html>
