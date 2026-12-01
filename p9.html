@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe9</title></head>
+<body><h1>probe9</h1><pre id="out">running</pre>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+const out=document.getElementById('out'); const R=[];
+function rec(s){R.push(s); out.textContent=R.join('\n');}
+const EV=['message','join','subscribe','auth','login','register','connect','ping','get_data','campaign','campaign_update','notification','track','tracking','event','stock','game','play','question','answer','reward','user','room','data','update','status'];
+const s=io('https://cpm-websocket.vps.com.vn',{transports:['polling'],timeout:8000,reconnection:false});
+s.onAny((n,...a)=>{try{rec('RECV '+n+' '+JSON.stringify(a).slice(0,200));}catch(e){rec('RECV '+n+' <unser>');}});
+s.on('connect',()=>{
+  rec('CONNECTED id='+s.id+' transport='+s.io.engine.transport.name);
+  EV.forEach(e=>{try{s.emit(e,{probe:'longchun_deptrai',game_id:'webview_minigame_stock',account_id:'1'});}catch(x){}});
+  s.emit('message','longchun_deptrai');
+});
+s.on('connect_error',e=>rec('CONNECT_ERROR '+e.message));
+s.on('disconnect',r=>rec('DISCONNECT '+r));
+setTimeout(()=>{rec('--- end, connected='+s.connected+' ---');out.className='done';document.title='DONE';},12000);
+</script></body></html>
