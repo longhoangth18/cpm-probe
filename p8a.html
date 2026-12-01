@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>probe8a</title></head>
+<body><h1>probe8a</h1><pre id="out">running</pre>
+<script>
+const out=document.getElementById('out'); const R=[];
+const ROUTES=["health", "status", "version", "config", "debug", "test", "admin", "user", "users", "auth", "login", "logout", "register", "survey", "surveys", "form", "forms", "upload", "file", "files", "export", "import", "report", "reports", "dashboard", "metrics", "stats", "log", "logs", "info", "ping", "env", ".env", "swagger", "api-docs", "docs", "graphql", "socket", "ws", "websocket", "campaign", "campaigns", "campaignapi", "game", "games", "minigame", "stock", "tet", "quest", "question", "questions", "answer", "answers", "reward"];
+const API='https://cpm-surveyform.vps.com.vn/api/v1/';
+const B='{"game_id":"webview_minigame_stock","account_id":"1"}';
+function to(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;}
+async function hit(p){
+  for(let k=0;k<3;k++){
+    try{
+      const r=await fetch(API+p,{method:'POST',headers:{'Content-Type':'text/plain'},body:B,signal:to(9000)});
+      const t=await r.text();
+      if(r.status===404 && t.includes('not found')) return null;
+      return p+' -> '+r.status+' '+t.slice(0,110).replace(/\s+/g,' ');
+    }catch(e){}
+  }
+  return p+' -> DEAD';
+}
+(async()=>{
+  for(let i=0;i<ROUTES.length;i+=8){
+    const chunk=ROUTES.slice(i,i+8);
+    const res=await Promise.all(chunk.map(hit));
+    res.forEach(x=>{if(x){R.push(x);out.textContent=R.join('\n');}});
+  }
+  if(!R.length) out.textContent='NONE';
+  out.className='done'; document.title='DONE';
+})();
+</script></body></html>
